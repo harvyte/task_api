@@ -1,7 +1,7 @@
 from fastapi import FastAPI, Response
 from fastapi.responses import JSONResponse
 
-app = FastAPI()
+app = FastAPI(title="Task API", version="1.0")
 
 tasks = [
     {"id": 1, "title": "Buy milk", "done": False}, 
@@ -11,18 +11,22 @@ tasks = [
 
 @app.get("/")
 def root():
+    """Describe the API."""
     return {"name": "Task API", "version": "1.0", "endpoints": ["/tasks"]}
 
 @app.get("/health")
 def health():
+    """Check that the server is alive."""
     return {"status": "ok"}
 
 @app.get("/tasks")
 def get_tasks():
+    """List all tasks.""" 
     return tasks
 
 @app.get("/tasks/{task_id}")
 def get_task(task_id: int):
+    """Get one task by its id.""" 
     for task in tasks:
         if task["id"] == task_id:
             return task
@@ -30,6 +34,7 @@ def get_task(task_id: int):
 
 @app.post("/tasks", status_code=201)
 def create_task(body: dict):
+    """Create a new task.""" 
     title = body.get("title")
     if not title:
         return JSONResponse(status_code=400, content={"error": "Title is required"})
@@ -48,6 +53,7 @@ def create_task(body: dict):
 
 @app.put("/tasks/{task_id}")
 def update_task(task_id: int, body: dict):
+    """Update a task's title or done."""
     if not body:
         return JSONResponse(status_code=400, content={"error": "Request body is required"})
 
@@ -65,6 +71,7 @@ def update_task(task_id: int, body: dict):
 
 @app.delete("/tasks/{task_id}")
 def delete_task(task_id: int):
+    """Delete a task by its id."""
     for task in tasks:
         if task["id"] == task_id:
             tasks.remove(task)
