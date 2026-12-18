@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Response
 from fastapi.responses import JSONResponse
 
 app = FastAPI()
@@ -45,3 +45,28 @@ def create_task(body: dict):
 
     tasks.append(new_task)
     return(new_task)
+
+@app.put("/tasks/{task_id}")
+def update_task(task_id: int, body: dict):
+    if not body:
+        return JSONResponse(status_code=400, content={"error": "Request body is required"})
+
+    if "title" in body and not body["title"]:
+        return JSONResponse(status_code=400, content={"error": "Title cannot be empty"})
+    
+    for task in tasks:
+        if task["id"] == task_id:
+            if "title" in body:
+                task["title"] = body["title"]
+            if "done" in body:
+                task["done"] = body["done"]
+            return task
+    return JSONResponse(status_code=404, content={"error": f"Task {task_id} not found"})
+
+@app.delete("/tasks/{task_id}")
+def delete_task(task_id: int):
+    for task in tasks:
+        if task["id"] == task_id:
+            tasks.remove(task)
+            return Response(status_code=204)
+    return JSONResponse(status_code=404, content={"error": f"Task {task_id} not found"})
