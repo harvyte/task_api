@@ -27,4 +27,21 @@ def get_task(task_id: int):
         if task["id"] == task_id:
             return task
     return JSONResponse(status_code=404, content={"error": f"Task {task_id} not found"})
-  
+
+@app.post("/tasks", status_code=201)
+def create_task(body: dict):
+    title = body.get("title")
+    if not title:
+        return JSONResponse(status_code=400, content={"error": "Title is required"})
+    
+    new_id = 1
+    for task in tasks:
+        if task["id"] >= new_id:
+            new_id = task["id"] + 1
+
+    new_task = {
+        "id": new_id, "title": title, "done": False
+    }
+
+    tasks.append(new_task)
+    return(new_task)
